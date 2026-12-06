@@ -1,1 +1,8 @@
 .venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+desktop.ini
+/Prompt/Screenshot (*.png

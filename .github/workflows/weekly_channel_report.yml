@@ -1,0 +1,92 @@
+name: Weekly channel report
+
+on:
+  schedule:
+    # 03:30 UTC is 09:00 India Standard Time.
+    - cron: "30 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-channel-report-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run weekly report
+        id: channel-report
+        shell: bash
+        continue-on-error: true
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          ALERT_EMAIL_TO: ${{ secrets.ALERT_EMAIL_TO }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          NOTIFY_ON_SUCCESS: ${{ vars.NOTIFY_ON_SUCCESS }}
+        run: |
+          mkdir -p outputs
+          set +e
+          python python/weekly_channel_report.py 2>&1 | tee "$RUNNER_TEMP/weekly-channel-report.log"
+          pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          report_exit_code="${pipeline_status[0]}"
+          echo "exit_code=$report_exit_code" >> "$GITHUB_OUTPUT"
+          exit "$report_exit_code"
+
+      - name: Persist history and alert state
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- outputs/
+          if git diff --cached --quiet; then
+            echo "No report state changed."
+          else
+            git commit -m "chore: persist weekly channel report [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+
+      - name: Preserve report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-channel-report-${{ github.run_id }}
+          path: |
+            outputs/channel_history.csv
+            outputs/weekly_alerts.txt
+            ${{ runner.temp }}/weekly-channel-report.log
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Return report status
+        if: always()
+        shell: bash
+        env:
+          REPORT_EXIT_CODE: ${{ steps.channel-report.outputs.exit_code }}
+        run: |
+          if [[ -z "$REPORT_EXIT_CODE" ]]; then
+            echo "The report step did not produce an exit code."
+            exit 1
+          fi
+          exit "$REPORT_EXIT_CODE"

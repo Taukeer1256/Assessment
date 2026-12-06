@@ -1,0 +1,6 @@
+run_date,acquisition_channel,total_payments,successful_payments,payment_success_rate,closed_rentals,avg_rental_duration_days
+2026-11-15,Meta Ads,416,379,91.11,81,138.89
+2026-11-15,Google Ads,444,401,90.32,89,108.88
+2026-11-15,Partner,412,368,89.32,74,112.7
+2026-11-15,Organic,414,367,88.65,80,108.0
+2026-11-15,Referral,469,412,87.85,99,105.76

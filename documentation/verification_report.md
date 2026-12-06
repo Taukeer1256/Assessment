@@ -1,4 +1,6 @@
-# Independent Verification Report
+# Independent Verification Report (Historical)
+
+> This report records the Part A-C verification snapshot from December 5, 2026, before the follow-on AI-native documentation and automation hardening were complete. Its Part D and submission-readiness statuses are historical. See the [current final verification report](./final_verification_report.md) for the later audit.
 
 ## Executive Summary
 
@@ -168,11 +170,9 @@ All monthly business output rows match the independent calculation, including No
 
 ### Commands and executions
 
-The independent verification script was executed with:
+The independent verification used a temporary script stored outside the repository:
 
-```powershell
-python "c:\Users\Taqueer Khan\.copilot\session-state\d4d9f832-86b7-4008-bd31-d2adb3aa58ca\files\audit_verify.py"
-```
+That session-local script was not retained in the repository. Its former machine-specific path is intentionally omitted; the evidence and independently computed results are summarized below.
 
 The script loaded the original CSV files with pandas, parsed date columns, checked shapes and missing values, tested keys and relationships, reconstructed all monthly metrics, calculated business metrics and synthetic data-quality cases, and executed each existing SQL file against `cityfurnish.db`.
 
@@ -202,7 +202,6 @@ A temporary synthetic frame with one duplicated payment ID, one amount mismatch 
 These are temporary test evidence only and are not findings in the supplied datasets.
 
 ### Limitations
-
 
 The latest observed payment and rental closure dates are November 15, 2026, making November an incomplete reporting period. Additionally, the latest recorded rental start date is October 12, 2026. Therefore, the sharp decline in October rental acquisitions may partly reflect incomplete source coverage rather than an actual decline in customer demand.
 
