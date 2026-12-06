@@ -1,0 +1,4 @@
+issue,affected_rows,percentage_of_payment_rows
+Duplicate payment IDs,0,0.0
+Payment amount mismatches,0,0.0
+Orphan payments,0,0.0
